@@ -76,9 +76,12 @@ cp .env.example .env.local   # fill in the keys, see comments in that file
 npm run dev
 ```
 
-`.env.example` documents every variable, including which keys are publishable and which
-are secret. `AGENT_*` variables are what enable unattended execution — leaving
-`AGENT_ZERION_WALLET` unset keeps the execute route disabled (`501`).
+`.env.example` documents every variable. `AGENT_*` variables are what enable unattended
+execution — leaving `AGENT_ZERION_WALLET` unset keeps the execute route disabled (`501`).
+
+Note that `NEXT_PUBLIC_TRAILS_API_KEY` is inlined into the client bundle by Next.js, as
+the `NEXT_PUBLIC_` prefix implies: the Trails widget runs in the browser and needs it
+there. Treat it as visible to anyone loading the page.
 
 ## How it works
 
@@ -112,13 +115,3 @@ npx vercel --prod # promote to production
 - No server-side record of executed vault deposits — this app never sees the outcome beyond the widget's
   `onEarnSuccess`/`onEarnError` callbacks. Trails' own dashboard is the source of truth for transaction history.
 - No custom/arbitrary ERC-4626 vault support — only whatever protocols Trails' `Earn` widget natively supports.
-
-## Before sharing the link publicly
-
-The wallet lookup uses **your** Zerion API key for every visitor — there's no per-visitor auth. If you're going to
-share this beyond yourself, keep an eye on usage and consider Zerion's own rate/spend controls if it gets hit
-harder than expected.
-
-The Trails key is different: it's intentionally public (`NEXT_PUBLIC_TRAILS_API_KEY`) and doesn't grant access to
-funds — every transaction requires the visitor's own wallet signature. Sharing the link doesn't expose you to
-Trails-side cost the way a server-side AI or data key would.
