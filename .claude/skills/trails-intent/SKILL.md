@@ -155,8 +155,11 @@ curl -s -X POST http://localhost:3000/api/intent \
   -H 'Content-Type: application/json' \
   -d '{ … IntentSpec … }'
 
-# Execute (202 = started, 409 = already run, 501 = no key)
-curl -s -X POST http://localhost:3000/api/intent/<id>/execute
+# Execute. Requires the shared secret — the route fails closed without it.
+# 202 = started, 401 = bad/missing secret, 409 = already run, 500 = secret unset,
+# 501 = no signer configured.
+curl -s -X POST http://localhost:3000/api/intent/<id>/execute \
+  -H "x-agent-secret: $(grep '^AGENT_EXECUTE_SECRET=' .env.local | cut -d= -f2-)"
 ```
 
 ### ALWAYS open the dashboard first
